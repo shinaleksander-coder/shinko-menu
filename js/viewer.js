@@ -29,7 +29,7 @@ window.MenuViewer = class {
 
     }
 
-    async renderPage(number){
+    async renderPage(number) {
 
         const page = await this.pdf.getPage(number);
 
@@ -39,7 +39,13 @@ window.MenuViewer = class {
 
         const scale = containerWidth / viewport.width;
 
-        const scaledViewport = page.getViewport({
+        const dpr = window.devicePixelRatio || 1;
+
+        const renderViewport = page.getViewport({
+            scale: scale * dpr
+        });
+
+        const displayViewport = page.getViewport({
             scale
         });
 
@@ -47,15 +53,18 @@ window.MenuViewer = class {
 
         canvas.className = "page";
 
-        canvas.width = scaledViewport.width;
-        canvas.height = scaledViewport.height;
+        canvas.width = renderViewport.width;
+        canvas.height = renderViewport.height;
+
+        canvas.style.width = displayViewport.width + "px";
+        canvas.style.height = displayViewport.height + "px";
 
         const ctx = canvas.getContext("2d");
 
         await page.render({
 
             canvasContext: ctx,
-            viewport: scaledViewport
+            viewport: renderViewport
 
         }).promise;
 
